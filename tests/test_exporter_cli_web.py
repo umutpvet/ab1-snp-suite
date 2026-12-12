@@ -1626,7 +1626,7 @@ class TestExporterCLIAndWeb(unittest.TestCase):
     def test_python_m_entrypoint_help(self) -> None:
         env = dict(os.environ)
         src_dir = str(Path(__file__).resolve().parent.parent / "src")
-        env["PYTHONPATH"] = src_dir + (":" + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+        env["PYTHONPATH"] = src_dir + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
         proc = subprocess.run(
             [sys.executable, "-m", "ab1_snp_suite", "--help"],
             capture_output=True,

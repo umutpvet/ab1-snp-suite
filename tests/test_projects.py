@@ -7,6 +7,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -405,12 +406,13 @@ class TestProjectStore(unittest.TestCase):
     def test_macos_launcher_script(self) -> None:
         launcher = Path(__file__).resolve().parent.parent / "AB1_SNP_Suite_Baslat.command"
         self.assertTrue(launcher.is_file(), "Missing AB1_SNP_Suite_Baslat.command launcher")
-        self.assertTrue(os.access(launcher, os.X_OK), "Launcher script must be executable")
         text = launcher.read_text(encoding="utf-8")
         self.assertIn("--projects-dir", text)
         self.assertNotIn("--project cd5l", text, "Launcher should open Home Start Page by default")
-        proc = subprocess.run(["bash", "-n", str(launcher)], capture_output=True, text=True)
-        self.assertEqual(proc.returncode, 0, f"bash -n failed: {proc.stderr}")
+        if sys.platform != "win32":
+            self.assertTrue(os.access(launcher, os.X_OK), "Launcher script must be executable")
+            proc = subprocess.run(["bash", "-n", str(launcher)], capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, f"bash -n failed: {proc.stderr}")
 
     def test_cli_demo_subcommand(self) -> None:
         out_demo = self.tmpdir / "demo_cli_out"
