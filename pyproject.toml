@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ab1-snp-suite"
+version = "1.0.0"
+description = "Zero-dependency Python Sanger (.ab1) chromatogram parser, reference aligner, heterozygous SNP/indel caller, and offline FinchTV-style interactive comparator"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Umut Polat" }]
+requires-python = ">=3.9"
+dependencies = []
+keywords = [
+    "bioinformatics",
+    "sanger-sequencing",
+    "ab1",
+    "abif",
+    "chromatogram",
+    "snp",
+    "variant-calling",
+    "indel",
+    "heterozygote",
+    "genomics",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+[project.urls]
+Homepage = "https://github.com/umutpvet/ab1-snp-suite"
+Repository = "https://github.com/umutpvet/ab1-snp-suite"
+Issues = "https://github.com/umutpvet/ab1-snp-suite/issues"
+Changelog = "https://github.com/umutpvet/ab1-snp-suite/blob/main/CHANGELOG.md"
+
+[project.scripts]
+ab1-snp = "ab1_snp_suite.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ab1_snp_suite = [
+    "web/templates/*.html",
+    "web/static/css/*.css",
+    "web/static/js/*.js",
+]
+"ab1_snp_suite.web" = [
+    "templates/*.html",
+    "static/css/*.css",
+    "static/js/*.js",
+]

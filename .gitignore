@@ -1,0 +1,26 @@
+# Personal & experimental sequencing data (never commit private .ab1 datasets)
+data/
+results/
+projects/
+*.ab1proj.json
+
+# Python bytecode & packaging artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Virtual environments & local tooling
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

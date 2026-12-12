@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use AB1 SNP Suite in your research, please cite it using the metadata below."
+title: "AB1 SNP Suite"
+abstract: "Zero-dependency Python Sanger (.ab1) chromatogram parser, reference aligner, heterozygous SNP/indel caller, and offline FinchTV-style interactive comparator."
+type: software
+version: "1.0.0"
+date-released: "2026-12-11"
+license: "MIT"
+repository-code: "https://github.com/umutpvet/ab1-snp-suite"
+url: "https://github.com/umutpvet/ab1-snp-suite"
+authors:
+  - family-names: "Polat"
+    given-names: "Umut"
+    affiliation: "Istanbul University-Cerrahpasa, Faculty of Veterinary Medicine, Department of Biochemistry"
+keywords:
+  - bioinformatics
+  - sanger-sequencing
+  - ab1
+  - chromatogram
+  - snp-calling
+  - heterozygote
+  - indel
+  - genomics

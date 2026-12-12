@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AB1 SNP Suite v1.0.0 — Interactive Chromatogram Comparator</title>
+<style>
+/*__INLINE_CSS__*/
+</style>
+</head>
+<body>
+
+<!-- Application Home / Start Page View (Server Mode Default) -->
+<div id="homeView" class="home-view hidden">
+  <section class="home-hero">
+    <div class="home-hero-top">
+      <div class="brand">
+        <div class="brand-logo" style="width:42px;height:42px;font-size:15px;">AB1</div>
+        <div>
+          <h1 style="font-size:21px;margin:0;">AB1 SNP Suite <span class="version-pill">v1.0.0</span></h1>
+          <div class="brand-sub" data-i18n="brand.home_sub">Sanger (.ab1) Chromatogram Comparator, SNP/Indel Caller &amp; Multi-Study Library &mdash; 100% Local &amp; Offline</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" id="homeLangEnBtn" class="active">EN</button>
+          <button type="button" id="homeLangTrBtn">TR</button>
+          <button type="button" id="homeLangDeBtn">DE</button>
+          <button type="button" id="homeLangFrBtn">FR</button>
+        </div>
+        <button class="btn btn-help" id="homeHelpBtn" type="button" data-i18n="btn.help">&#10067; Help &amp; Guide</button>
+        <button class="btn btn-cite" id="homeCiteBtn" type="button" data-i18n="btn.cite">&#128214; Cite</button>
+        <button class="btn" id="homeThemeToggleBtn" type="button" data-i18n="btn.dark_mode">Dark Mode</button>
+      </div>
+    </div>
+    <div class="home-actions">
+      <button class="btn btn-primary" id="homeNewStudyBtn" type="button" data-i18n="home.new_study">+ Start New Study</button>
+      <button class="btn" id="homeDemoBtn" type="button" data-i18n="home.demo_btn">Create Demo Study</button>
+      <label class="btn" id="homeImportBtn" style="margin:0;">
+        <span data-i18n="home.import_btn">Import Study (.ab1proj.json)</span>
+        <input type="file" id="homeImportInput" accept=".json,.ab1proj.json" style="display:none;">
+      </label>
+      <span class="status-msg" id="homeStatusMsg"></span>
+    </div>
+  </section>
+
+  <section class="home-toolbar">
+    <div class="chrom-group">
+      <strong style="font-size:14px;" data-i18n="home.saved_studies">Saved Studies</strong>
+      <span id="homeStudyCount" class="track-count-pill">0 studies</span>
+    </div>
+    <div class="chrom-group">
+      <input type="text" id="homeSearchInput" class="mini-input" data-i18n-placeholder="home.search_placeholder" placeholder="Search study, reference, or notes..." style="width:240px;font-family:var(--font-sans);">
+      <div class="segmented" role="group" aria-label="Study filter">
+        <button type="button" id="homeFilterAllBtn" class="active" data-i18n="home.filter_all">All</button>
+        <button type="button" id="homeFilterPinnedBtn" data-i18n="home.filter_pinned">Pinned</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="project-grid" id="projectGrid"></section>
+
+  <footer class="home-shortcuts" aria-label="Quick Shortcuts">
+    <span class="kbd-chip"><strong data-i18n="home.kbd_drag">Drag</strong> = <span data-i18n="home.kbd_drag_desc">Select Sequence</span></span>
+    <span class="kbd-chip"><strong>Cmd/Ctrl+C</strong> = <span data-i18n="home.kbd_copy_desc">Copy</span></span>
+    <span class="kbd-chip"><strong>Cmd/Ctrl+S</strong> = <span data-i18n="home.kbd_save_desc">Save Study</span></span>
+    <span class="kbd-chip"><strong>&larr;/&rarr;</strong> = <span data-i18n="home.kbd_nav_desc">Navigate</span></span>
+    <span class="kbd-chip"><strong>Minimap</strong> = <span data-i18n="home.kbd_minimap_desc">Quick Jump</span></span>
+    <span class="kbd-chip"><strong>?</strong> = <span data-i18n="btn.help">&#10067; Help &amp; Guide</span></span>
+    <button type="button" class="report-footer-btn" id="homeFooterHelpBtn" style="margin-left:auto;" data-i18n="footer.help_btn">&#10067; Help &amp; Guide</button>
+    <button type="button" class="report-footer-btn" id="homeFooterCiteBtn" data-i18n="footer.cite_btn">&#128214; Cite this tool</button>
+  </footer>
+</div>
+
+<!-- Shared Study Header & Navigation Tabs (Visible in Workspace / Triage / Confirm) -->
+<div id="appHeaderWrap">
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">AB1</div>
+    <div>
+      <h1>AB1 SNP Suite <span class="version-pill">v1.0.0</span></h1>
+      <div class="brand-sub" id="refSubtitle" data-i18n="brand.ws_sub">Sanger Chromatogram Comparator &amp; SNP Matrix</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-primary hidden" id="toggleUploadBtn" type="button" data-i18n="btn.quick_analyze">Quick Analyze</button>
+    <button class="btn" id="downloadCsvBtn" type="button" data-i18n="btn.download_csv">Download CSV</button>
+    <button class="btn hidden" id="downloadDetailedCsvBtn" type="button" data-i18n="btn.detailed_csv">Detailed CSV</button>
+    <button class="btn hidden" id="downloadXlsxBtn" type="button" data-i18n="btn.server_xlsx">Server XLSX</button>
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button type="button" id="langEnBtn" class="active">EN</button>
+      <button type="button" id="langTrBtn">TR</button>
+      <button type="button" id="langDeBtn">DE</button>
+      <button type="button" id="langFrBtn">FR</button>
+    </div>
+    <button class="btn btn-help" id="helpBtn" type="button" data-i18n="btn.help">&#10067; Help &amp; Guide</button>
+    <button class="btn btn-cite" id="citeBtn" type="button" data-i18n="btn.cite">&#128214; Cite</button>
+    <button class="btn" id="themeToggleBtn" type="button" data-i18n="btn.dark_mode">Dark Mode</button>
+  </div>
+</header>
+
+<!-- Multi-Study / Project Workspace Bar -->
+<nav class="study-bar" id="studyWorkspaceBar" aria-label="Study Workspace">
+  <button class="btn btn-sm hidden" id="goHomeBtn" type="button" data-i18n="nav.home" data-i18n-title="nav.home_title" title="Return to Home and saved studies">&#127968; Home</button>
+  <div class="view-nav-tabs" role="tablist" aria-label="View Tabs">
+    <button type="button" class="view-nav-tab active" id="navWorkspaceBtn" role="tab" data-i18n="nav.workspace">&#128202; Workspace</button>
+    <button type="button" class="view-nav-tab" id="navTriageBtn" role="tab"><span data-i18n="nav.triage">&#127183; Quick Swipe Triage</span> <span class="nav-pill-count" id="triagePendingBadge">0</span></button>
+    <button type="button" class="view-nav-tab" id="navConfirmBtn" role="tab"><span data-i18n="nav.confirm">&#9989; Confirmed List</span> <span class="nav-pill-count" id="confirmCountBadge">0</span></button>
+  </div>
+  <span class="study-title-wrap">
+    <span style="color:var(--text-faint);font-weight:600;" data-i18n="study.label">Study:</span>
+    <span id="activeStudyName" data-i18n="study.active_report">Active Report</span>
+    <span id="pinnedBadge" class="pinned-badge hidden" data-i18n="study.pinned" data-i18n-title="study.pinned_title" title="Pinned study — cannot be deleted or overwritten directly">Pinned</span>
+  </span>
+  <select id="projectSelect" class="mini-input" style="max-width:220px;font-family:var(--font-sans);font-weight:600;" title="Switch between saved studies"></select>
+  <button class="btn btn-sm btn-primary" id="newStudyBtn" type="button" data-i18n="study.new">+ New Study</button>
+  <button class="btn btn-sm" id="addAb1Btn" type="button" data-i18n="study.add_ab1">+ Add .ab1</button>
+  <button class="btn btn-sm" id="saveStudyBtn" type="button" data-i18n="study.save" data-i18n-title="study.save_title" title="Save view settings, filters, and Exon/Intron regions (Cmd/Ctrl+S)">Save</button>
+  <span id="saveStateBadge" class="save-badge save-badge-saved" title="Study save status">Saved &#10003;</span>
+  <button class="flag-badge flag-status-note" id="topFlagsBadge" type="button" title="Jump to Bookmarks / Flags panel">&#128681; 0 Flags</button>
+  <button class="btn btn-sm hidden" id="editStudyMetaBtn" type="button" data-i18n="study.edit">Edit</button>
+  <button class="btn btn-sm hidden" id="duplicateStudyBtn" type="button" data-i18n="study.duplicate">Duplicate</button>
+  <button class="btn btn-sm hidden" id="deleteStudyBtn" type="button" data-i18n="study.delete">Delete</button>
+  <button class="btn btn-sm" id="exportStudyFileBtn" type="button" data-i18n="study.export_file">Export (.ab1proj.json)</button>
+  <label class="btn btn-sm" style="margin:0;" title="Open saved .ab1proj.json study file">
+    <span data-i18n="study.import_file">Open (.ab1proj.json)</span>
+    <input type="file" id="importStudyFileInput" accept=".json,.ab1proj.json" style="display:none;">
+  </label>
+  <button class="btn btn-sm hidden" id="exportStudyHtmlBtn" type="button" data-i18n="study.export_html">Export HTML</button>
+  <span class="status-msg" id="studyBarStatus"></span>
+</nav>
+</div>
+
+<!-- Analysis Workspace View -->
+<div id="workspaceView">
+
+<main class="container">
+
+  <!-- Upload & Analyze Panel (Server Mode) -->
+  <section class="card hidden" id="uploadCard">
+    <div class="card-header">
+      <h2 class="card-title" data-i18n="upload.title">Upload &amp; Analyze (.fasta + .ab1)</h2>
+      <button class="btn btn-sm" id="closeUploadBtn" type="button" data-i18n="btn.hide">Hide</button>
+    </div>
+    <div class="card-body">
+      <div class="upload-grid">
+        <label class="dropzone" id="refDropzone">
+          <input type="file" id="refFileInput" accept=".fa,.fasta,.fna,.txt">
+          <div><strong data-i18n="upload.ref_title">Reference FASTA</strong></div>
+          <div style="font-size:12px;color:var(--text-faint);margin-top:4px;" data-i18n="upload.ref_hint">Drag &amp; drop a .fasta file here or click to browse</div>
+          <div class="file-chips" id="refFileList"></div>
+        </label>
+        <label class="dropzone" id="ab1Dropzone">
+          <input type="file" id="ab1FileInput" accept=".ab1,.AB1" multiple>
+          <div><strong data-i18n="upload.ab1_title">Sanger Traces (.ab1)</strong></div>
+          <div style="font-size:12px;color:var(--text-faint);margin-top:4px;" data-i18n="upload.ab1_hint">Drag &amp; drop multiple .ab1 files here or click to browse</div>
+          <div class="file-chips" id="ab1FileList"></div>
+        </label>
+      </div>
+      <div class="param-row">
+        <label class="field">
+          <span data-i18n="upload.min_phred">Min Phred</span>
+          <input type="number" id="upMinPhred" value="20" min="0" max="60" step="1">
+        </label>
+        <label class="field">
+          <span data-i18n="upload.min_het">Min Het Ratio</span>
+          <input type="number" id="upMinHet" value="0.25" min="0.05" max="0.95" step="0.01">
+        </label>
+        <label class="field">
+          <span data-i18n="upload.trim_err">Trim Error Prob</span>
+          <input type="number" id="upTrimErr" value="0.05" min="0.001" max="0.5" step="0.005">
+        </label>
+        <label class="field">
+          <span data-i18n="upload.window_bp">Window (bp)</span>
+          <input type="number" id="upWindowBp" value="15" min="5" max="40" step="1">
+        </label>
+        <button class="btn btn-primary" id="runAnalyzeBtn" type="button" data-i18n="upload.run">Run Analysis</button>
+        <span class="status-msg" id="uploadStatus"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Summary KPI Cards -->
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <!-- Sample QC Table -->
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title" data-i18n="qc.title">Sample Alignment &amp; QC Summary</h2>
+      <button class="btn btn-sm" id="toggleQcBtn" type="button" data-i18n="btn.collapse">Collapse</button>
+    </div>
+    <div class="table-wrap" id="qcWrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="qc.col_sample">Sample</th>
+            <th data-i18n="qc.col_strand">Strand</th>
+            <th data-i18n="qc.col_len">Trimmed Len</th>
+            <th data-i18n="qc.col_span">Coverage Span</th>
+            <th data-i18n="qc.col_id">Identity %</th>
+            <th data-i18n="qc.col_phred">Mean Phred</th>
+            <th data-i18n="qc.col_status">Status</th>
+          </tr>
+        </thead>
+        <tbody id="qcTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Custom Region / Exon-Intron Range Manager -->
+  <section class="card" id="regionBar">
+    <div class="region-bar">
+      <div class="region-row">
+        <strong style="color:var(--text-muted);" data-i18n="region.title">Regions (Exon / Intron / CDS):</strong>
+        <button type="button" class="help-tip-btn" data-help-open="coding" data-i18n-title="help.tip_btn_title" title="Explain this section in Help Guide" aria-label="Help: Exon/CDS and Amino Acid Translation">?</button>
+        <input type="text" id="regionNameInput" class="mini-input" data-i18n-placeholder="region.name_placeholder" placeholder="e.g. Exon 1" style="width:118px;font-family:var(--font-sans);" aria-label="Region name">
+        <select id="regionTypeSelect" class="mini-input" style="font-family:var(--font-sans);font-weight:600;" aria-label="Region type">
+          <option value="Exon">Exon</option>
+          <option value="Intron">Intron</option>
+          <option value="CDS">CDS</option>
+          <option value="UTR">UTR</option>
+          <option value="Custom">Custom</option>
+        </select>
+        <label style="display:inline-flex;align-items:center;gap:4px;"><span data-i18n="region.start">Start:</span>
+          <input type="number" id="regionStartInput" class="mini-input" min="1" placeholder="1" style="width:72px;">
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;"><span data-i18n="region.end">End:</span>
+          <input type="number" id="regionEndInput" class="mini-input" min="1" placeholder="100" style="width:72px;">
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;" data-i18n-title="region.offset_title" title="Relative base number for the first base of this region (default 1)"><span data-i18n="region.offset">Start #:</span>
+          <input type="number" id="regionOffsetInput" class="mini-input" value="1" step="1" style="width:58px;">
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;" title="Coding reading frame for Exon / CDS translation"><span data-i18n="region.frame">Frame:</span>
+          <select id="regionFrameSelect" class="mini-input" style="font-family:var(--font-mono);font-weight:600;width:58px;" aria-label="Reading frame">
+            <option value="1">+1</option>
+            <option value="2">+2</option>
+            <option value="3">+3</option>
+          </select>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;" title="Coding strand for Exon / CDS translation"><span data-i18n="region.strand">Strand:</span>
+          <select id="regionStrandSelect" class="mini-input" style="font-family:var(--font-mono);font-weight:600;width:52px;" aria-label="Coding strand">
+            <option value="+">+</option>
+            <option value="-">-</option>
+          </select>
+        </label>
+        <button class="btn btn-sm btn-primary" id="addRegionBtn" type="button" data-i18n="region.add">+ Add Region</button>
+        <button class="btn btn-sm" id="regionFromSelBtn" type="button" data-i18n="region.from_sel" data-i18n-title="region.from_sel_title" title="Populate Start-End from active chromatogram drag selection">From Selection</button>
+        <span style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <label for="activeRegionSelect" style="color:var(--text-muted);font-weight:600;" data-i18n="region.active">Active Region:</label>
+          <select id="activeRegionSelect" class="mini-input" style="font-family:var(--font-sans);font-weight:600;max-width:200px;">
+            <option value="" data-i18n="region.all_ref">All Reference</option>
+          </select>
+          <label class="toggle-check" data-i18n-title="region.only_this_title" title="Filter SNP Matrix and exports to the selected region">
+            <input type="checkbox" id="filterByRegionChk"> <span data-i18n="region.only_this">Only This Region</span>
+          </label>
+        </span>
+      </div>
+      <div class="region-pills" id="regionPills">
+        <span style="font-size:11px;color:var(--text-faint);" data-i18n="region.empty_hint">No regions defined yet &mdash; add an Exon/CDS/Intron interval or drag on the chromatogram and click From Selection.</span>
+      </div>
+      <div class="focus-row" id="focusControlsRow">
+        <strong style="color:var(--text-muted);" data-i18n="focus.title">&#127919; Focus Range:</strong>
+        <label style="display:inline-flex;align-items:center;gap:4px;"><span data-i18n="region.start">Start:</span>
+          <input type="number" id="focusStartInput" class="mini-input" min="1" placeholder="1" style="width:74px;">
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;"><span data-i18n="region.end">End:</span>
+          <input type="number" id="focusEndInput" class="mini-input" min="1" placeholder="N" style="width:74px;">
+        </label>
+        <button class="btn btn-sm btn-primary" id="applyFocusBtn" type="button" data-i18n="focus.apply" title="Lock reference, chromatograms, minimap, motif search, SNP matrix, and exports to this interval">&#127919; Focus</button>
+        <button class="btn btn-sm" id="focusFromSelBtn" type="button" data-i18n="focus.from_sel" title="Focus immediately on active drag selection">Focus Selection</button>
+        <button class="btn btn-sm hidden" id="clearFocusBtn" type="button" disabled data-i18n="focus.clear" title="Clear focus lock and return to full reference">Clear Focus</button>
+        <span id="focusActiveBadge" class="focus-badge hidden"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive SNP Matrix -->
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">
+        <span data-i18n="matrix.title">Interactive SNP Matrix</span>
+        <button type="button" class="help-tip-btn" data-help-open="variants" data-i18n-title="help.tip_btn_title" title="Explain this section in Help Guide" aria-label="Help: Variant Calling, F/R and Segregation">?</button>
+        <span id="matrixCountLabel" style="font-weight:500;color:var(--text-faint);font-size:12px;"></span>
+        <button type="button" id="indelSummaryPill" class="indel-pill-btn hidden" title="Click to filter to Meaningful Indels"></button>
+        <span id="frSummaryPill" class="fr-summary-pill hidden"></span>
+      </h2>
+      <div class="legend-row">
+        <span class="badge badge-ref">REF</span>
+        <span class="badge badge-hom">HOM_ALT</span>
+        <span class="badge badge-het">HET + ratio</span>
+        <span class="badge badge-indel">INDEL</span>
+        <span class="badge badge-low">LOW_QUAL / NO_COV</span>
+      </div>
+    </div>
+    <div class="controls-bar">
+      <div class="slider-group">
+        <label for="filterPhred" data-i18n="matrix.min_phred">Min Phred:</label>
+        <input type="range" id="filterPhred" min="0" max="60" step="1" value="20">
+        <input type="number" id="minPhredNum" class="num-sync" min="0" max="60" step="1" value="20" aria-label="Min Phred value">
+      </div>
+      <div class="slider-group">
+        <label for="filterRatio" data-i18n="matrix.min_ratio">Min Secondary Ratio:</label>
+        <input type="range" id="filterRatio" min="0.05" max="0.95" step="0.01" value="0.25">
+        <input type="number" id="minRatioNum" class="num-sync" min="0.05" max="0.95" step="0.01" value="0.25" aria-label="Min Secondary Ratio value">
+      </div>
+      <div class="slider-group">
+        <label for="searchPos" data-i18n="matrix.filter_pos">Filter Pos:</label>
+        <input type="text" id="searchPos" class="mini-input" placeholder="e.g. 380" style="width:86px;">
+      </div>
+      <div class="slider-group">
+        <label for="searchSample" data-i18n="matrix.filter_sample">Filter Sample:</label>
+        <input type="text" id="searchSample" class="mini-input" placeholder="e.g. 101" style="width:110px;">
+      </div>
+      <div class="slider-group">
+        <label for="segFilterSelect" data-i18n="matrix.segregation">Segregation:</label>
+        <select id="segFilterSelect" class="mini-input" style="font-family:var(--font-sans);font-weight:600;">
+          <option value="all">All Loci</option>
+          <option value="all3">All 3 Genotypes (Ref + Het + Alt)</option>
+          <option value="has_hom_alt">Has Hom-Alt (Alt/Alt &ge; 1)</option>
+          <option value="het_only">Het-Only (No Alt/Alt)</option>
+          <option value="suspect_hwe">Suspect Het Excess (HWE)</option>
+          <option value="all_indels">All Indels (DEL + INS)</option>
+          <option value="meaningful_indels">Meaningful Indels (&ge;2 samples &amp; &ge;5%)</option>
+          <option value="del_only">Deletions Only (DEL)</option>
+          <option value="ins_only">Insertions Only (INS)</option>
+        </select>
+      </div>
+      <label class="toggle-check">
+        <input type="checkbox" id="onlyPolymorphicChk" checked>
+        <span data-i18n="matrix.only_poly">Only active variants</span>
+      </label>
+      <button class="btn btn-sm" id="resetFiltersBtn" type="button" data-i18n="matrix.reset">Reset Filters</button>
+    </div>
+    <div class="matrix-export-bar">
+      <span style="color:var(--text-muted);font-weight:600;" data-i18n="matrix.export_label">Export Filtered Matrix (respects live filters):</span>
+      <div class="export-btn-group">
+        <button class="btn btn-sm btn-primary" id="exportMatrixXlsxBtn" type="button" data-i18n="matrix.export_xlsx">Export .xlsx (Excel)</button>
+        <button class="btn btn-sm" id="exportDiploidCsvBtn" type="button" data-i18n="matrix.export_dip">Export Diploid CSV</button>
+        <button class="btn btn-sm" id="exportIupacCsvBtn" type="button" data-i18n="matrix.export_iupac">Export IUPAC CSV</button>
+        <button class="btn btn-sm" id="exportTsvBtn" type="button" data-i18n="matrix.export_tsv">Export TSV</button>
+        <button class="btn btn-sm" id="copyTsvBtn" type="button" data-i18n="matrix.copy_tsv">Copy Matrix (TSV)</button>
+      </div>
+    </div>
+    <div class="table-wrap" id="matrixWrap">
+      <table class="snp-table" id="snpTable">
+        <thead id="snpTableHead"></thead>
+        <tbody id="snpTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Multi-Sample Chromatogram Comparator (FinchTV-style) -->
+  <section class="card" id="chromSection">
+    <div class="card-header">
+      <h2 class="card-title">
+        <span data-i18n="chrom.title">Multi-Sample Chromatogram Comparator</span>
+        <button type="button" class="help-tip-btn" data-help-open="chromatogram" data-i18n-title="help.tip_btn_title" title="Explain this section in Help Guide" aria-label="Help: Chromatogram Viewer">?</button>
+        <span id="focusedPosBadge" class="badge badge-ref" data-i18n="chrom.no_locus">No locus selected</span>
+        <span id="rcIndicatorBadge" class="badge badge-minus hidden">RC View (5&#39;&rarr;3&#39; RC, &larr; Ref #)</span>
+      </h2>
+      <div class="chrom-group">
+        <button class="btn btn-sm" id="prevPosBtn" type="button" data-i18n="chrom.prev_snp">&larr; Prev SNP</button>
+        <select id="posSelect" class="mini-input"></select>
+        <button class="btn btn-sm" id="nextPosBtn" type="button" data-i18n="chrom.next_snp">Next SNP &rarr;</button>
+        <button class="btn btn-sm" id="addFlagBtn" type="button" data-i18n="chrom.add_flag" title="Add Bookmark / Flag at active position or selection (Shortcut: F)">&#128681; Add Flag</button>
+        <button class="btn btn-sm" id="traceInfoBtn" type="button" data-i18n="chrom.trace_info" title="Inspect sample sequence, GC%, Phred stats &amp; copy full FASTA">Trace Info</button>
+        <button class="btn btn-sm" id="exportSvgBtn" type="button" data-i18n="chrom.export_svg">Export SVG</button>
+        <button class="btn btn-sm btn-primary" id="exportPngBtn" type="button" data-i18n="chrom.export_png">Export PNG</button>
+      </div>
+    </div>
+
+    <!-- FinchTV Navigation & Motif Search Toolbar -->
+    <div class="finchtv-bar">
+      <div class="chrom-group">
+        <label for="gotoPosInput" style="font-weight:700;color:var(--text-muted);" data-i18n="chrom.goto">Go To Pos:</label>
+        <input type="number" id="gotoPosInput" class="mini-input" min="1" placeholder="1..N" style="width:76px;">
+        <button class="btn btn-sm" id="gotoPosBtn" type="button" data-i18n="chrom.go">Go</button>
+        <button class="btn btn-sm" id="panLeftBigBtn" type="button" title="Pan -15 bp (Shift+Left)">&laquo; -15</button>
+        <button class="btn btn-sm" id="panLeftBtn" type="button" title="Step -1 bp (Left Arrow)">&lsaquo; -1</button>
+        <button class="btn btn-sm" id="panRightBtn" type="button" title="Step +1 bp (Right Arrow)">+1 &rsaquo;</button>
+        <button class="btn btn-sm" id="panRightBigBtn" type="button" title="Pan +15 bp (Shift+Right)">+15 &raquo;</button>
+      </div>
+
+      <div class="chrom-group">
+        <label for="motifSearchInput" style="font-weight:700;color:var(--text-muted);" data-i18n="chrom.find_motif">Find Motif:</label>
+        <input type="text" id="motifSearchInput" class="mini-input" data-i18n-placeholder="chrom.motif_placeholder" placeholder="e.g. GGCTACC (IUPAC) or pos" style="width:190px;">
+        <label class="toggle-check" title="Also search reverse complement on reference">
+          <input type="checkbox" id="motifRcChk" checked> RC
+        </label>
+        <button class="btn btn-sm btn-primary" id="motifFindBtn" type="button" data-i18n="chrom.find">Find</button>
+        <button class="btn btn-sm" id="motifPrevBtn" type="button" data-i18n="chrom.prev">Prev</button>
+        <button class="btn btn-sm" id="motifNextBtn" type="button" data-i18n="chrom.next">Next</button>
+        <button class="btn btn-sm" id="motifClearBtn" type="button" data-i18n="chrom.clear">Clear</button>
+        <span id="motifMatchStatus" class="status-msg" style="font-family:var(--font-mono);"></span>
+      </div>
+    </div>
+
+    <!-- Display Controls Toolbar -->
+    <div class="chrom-toolbar">
+      <div class="chrom-group">
+        <div class="segmented" role="group" aria-label="Mouse Tool Mode" title="Select: drag across peaks to copy sequence (Alt+drag pans). Pan: drag to scroll.">
+          <button type="button" id="toolSelectBtn" class="active" data-i18n="chrom.select">Select</button>
+          <button type="button" id="toolPanBtn" data-i18n="chrom.pan">Pan</button>
+        </div>
+        <div class="segmented" role="group" aria-label="View Mode">
+          <button type="button" id="modeStackedBtn" class="active" data-i18n="chrom.stacked">Stacked View</button>
+          <button type="button" id="modeOverlayBtn" data-i18n="chrom.overlay">Overlay View</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="rcViewBtn" data-i18n="chrom.rc_view" title="Flip chromatogram 3'->5' and swap A<->T, C<->G">RC View</button>
+        <button type="button" class="btn btn-sm active" id="autoScaleYBtn" data-i18n="chrom.auto_y" title="Auto-scale Y axis per visible window so low-signal regions stay clear">Auto-Scale Y</button>
+        <label class="toggle-check"><input type="checkbox" id="showPhredChk" checked> Phred</label>
+        <label class="toggle-check"><input type="checkbox" id="showBaseNumChk" checked> Base #</label>
+        <label class="toggle-check"><input type="checkbox" id="showRefTrackChk" checked> Ref</label>
+        <div class="slider-group" title="Chromatogram base numbering coordinate system">
+          <label for="coordModeSelect" data-i18n="chrom.coord_mode">Coordinates:</label>
+          <select id="coordModeSelect" class="mini-input" style="font-family:var(--font-sans);font-weight:600;">
+            <option value="ref" data-i18n="chrom.coord_ref">Reference Order (Ref Pos)</option>
+            <option value="sample" data-i18n="chrom.coord_sample">Sample Own Order (Own AB1 Pos)</option>
+            <option value="region" data-i18n="chrom.coord_region">Region / Exon-Intron Order (Region Pos)</option>
+          </select>
+        </div>
+        <div class="slider-group">
+          <label for="xZoomSlider">X-Zoom:</label>
+          <input type="range" id="xZoomSlider" min="0.15" max="4.0" step="0.05" value="1.0">
+          <input type="number" id="xZoomNum" class="num-sync" min="0.15" max="4.0" step="0.05" value="1.00" aria-label="X-Zoom value">
+          <span class="num-unit">x</span>
+        </div>
+        <div class="slider-group">
+          <label for="yGainSlider">Y-Gain:</label>
+          <input type="range" id="yGainSlider" min="0.3" max="4.0" step="0.05" value="1.0">
+          <input type="number" id="yGainNum" class="num-sync" min="0.3" max="4.0" step="0.05" value="1.00" aria-label="Y-Gain value">
+          <span class="num-unit">x</span>
+        </div>
+        <button type="button" class="btn btn-sm" id="resetViewBtn" data-i18n="chrom.reset_view">Reset View</button>
+      </div>
+
+      <div class="chrom-group">
+        <label class="channel-pill ch-A"><input type="checkbox" data-ch="A" checked>A</label>
+        <label class="channel-pill ch-C"><input type="checkbox" data-ch="C" checked>C</label>
+        <label class="channel-pill ch-G"><input type="checkbox" data-ch="G" checked>G</label>
+        <label class="channel-pill ch-T"><input type="checkbox" data-ch="T" checked>T</label>
+      </div>
+    </div>
+
+    <div class="sample-toggles" id="sampleToggles"></div>
+
+    <!-- Interactive Peak / Base Inspector Bar -->
+    <div class="inspector-bar" id="peakInspectorBar">
+      <span data-i18n="chrom.inspector_default">Drag across any track or reference bar to select &amp; copy sequence (Alt+drag or Pan tool to scroll; &larr;/&rarr; keys to step).</span>
+    </div>
+
+    <!-- FinchTV Selection & Sequence Copy Bar -->
+    <div class="selection-bar hidden" id="selectionBar">
+      <div class="selection-bar-top">
+        <span class="selection-stats" id="selectionStats"></span>
+        <select id="selSourceSelect" class="mini-input" style="font-family:var(--font-mono);max-width:220px;"></select>
+        <label class="toggle-check" title="Use IUPAC ambiguity codes at called heterozygous sites">
+          <input type="checkbox" id="selIupacChk" checked> <span data-i18n="sel.include_iupac">Include IUPAC Hets</span>
+        </label>
+        <button class="btn btn-sm btn-primary" id="copySelSeqBtn" type="button" data-i18n="sel.copy_seq" title="Copy selected sequence (Ctrl/Cmd+C)">Copy Seq</button>
+        <button class="btn btn-sm" id="copySelRcBtn" type="button" data-i18n="sel.copy_rc">Copy RC</button>
+        <button class="btn btn-sm" id="copySelFastaBtn" type="button" data-i18n="sel.copy_fasta">Copy FASTA</button>
+        <button class="btn btn-sm" id="findSelectedBtn" type="button" data-i18n="sel.find_sel">Find Selected</button>
+        <button class="btn btn-sm" id="flagFromSelBtn" type="button" data-i18n="sel.flag_sel" title="Save selected range as a Flag / Bookmark">&#128681; Flag Selection</button>
+        <button class="btn btn-sm" id="clearSelBtn" type="button" data-i18n="chrom.clear" title="Clear selection (Esc)">Clear</button>
+      </div>
+      <div class="selection-preview" id="selectionPreview"></div>
+    </div>
+
+    <!-- FinchTV Overview Minimap / Continuous Scrubber -->
+    <div class="minimap-wrap hidden" id="minimapWrap" title="Click or drag along the overview minimap to jump anywhere on the reference (1..N)">
+      <canvas id="minimapCanvas"></canvas>
+    </div>
+
+    <div class="canvas-scroll" id="canvasScroll">
+      <div class="sticky-ref-wrap hidden" id="stickyRefWrap">
+        <canvas id="refHeaderCanvas" class="select-mode"></canvas>
+      </div>
+      <canvas id="chromCanvas"></canvas>
+      <div class="empty-state hidden" id="chromEmptyState" data-i18n="chrom.empty">Select a SNP locus or jump to any reference position (1..N) to inspect aligned chromatograms.</div>
+    </div>
+  </section>
+
+  <!-- Dedicated Amino Acid & Protein Translation Panel -->
+  <section class="card" id="aaPanel">
+    <div class="card-header">
+      <h2 class="card-title">
+        <span data-i18n="aa.panel_title">&#129514; Amino Acid &amp; Protein Translation</span>
+        <button type="button" class="help-tip-btn" data-help-open="coding" data-i18n-title="help.tip_btn_title" title="Explain this section in Help Guide" aria-label="Help: Amino Acid Translation">?</button>
+        <span id="aaOrientationBadge" class="badge badge-plus">+1 / +</span>
+        <span id="aaStopWarningBadge" class="badge badge-hom hidden"></span>
+      </h2>
+      <div class="chrom-group">
+        <button class="btn btn-sm" id="aaCopyRefBtn" type="button" data-i18n="aa.copy_ref_aa">Copy Ref Protein</button>
+        <button class="btn btn-sm" id="aaCopyMutBtn" type="button" data-i18n="aa.copy_mut_aa">Copy Mutant Protein</button>
+        <button class="btn btn-sm" id="aaExportCsvBtn" type="button" data-i18n="aa.export_csv">Export AA CSV</button>
+        <button class="btn btn-sm" id="toggleAaPanelBtn" type="button" data-i18n="btn.collapse">Collapse</button>
+      </div>
+    </div>
+    <div id="aaPanelBody">
+      <div class="controls-bar aa-controls-bar">
+        <div class="slider-group">
+          <label for="aaRegionSelect" data-i18n="aa.region_label">Target:</label>
+          <select id="aaRegionSelect" class="mini-input" style="font-family:var(--font-sans);font-weight:600;max-width:230px;"></select>
+        </div>
+        <div class="slider-group">
+          <label for="aaStrandSelect" data-i18n="aa.strand_label">Coding Strand:</label>
+          <select id="aaStrandSelect" class="mini-input" style="font-family:var(--font-mono);font-weight:600;">
+            <option value="+" data-i18n="aa.strand_fwd">+ Forward (5'&rarr;3')</option>
+            <option value="-" data-i18n="aa.strand_rev">- Reverse Comp (5'&rarr;3')</option>
+          </select>
+        </div>
+        <div class="slider-group">
+          <label for="aaFrameSelect" data-i18n="aa.frame_label">Frame:</label>
+          <select id="aaFrameSelect" class="mini-input" style="font-family:var(--font-mono);font-weight:600;">
+            <option value="1">+1</option>
+            <option value="2">+2</option>
+            <option value="3">+3</option>
+          </select>
+        </div>
+        <button class="btn btn-sm btn-primary" id="aaAutoOrfBtn" type="button" data-i18n="aa.auto_orf" title="Scan all 6 reading frames (+1/+2/+3 and -1/-2/-3) and select the cleanest open reading frame">&#128269; Auto ORF (6-Frame)</button>
+        <div class="segmented" role="group" aria-label="Variant scope" style="margin-left:auto;">
+          <button type="button" id="aaScopeAllBtn" class="active" data-i18n="aa.scope_all">All Active SNPs</button>
+          <button type="button" id="aaScopeConfirmedBtn" data-i18n="aa.scope_confirmed">&#9989; Confirmed SNPs Only</button>
+        </div>
+      </div>
+      <div class="aa-orf-strip" id="aaOrfStrip"></div>
+      <div class="aa-codon-strip-wrap">
+        <div class="aa-codon-grid" id="aaCodonGrid"></div>
+      </div>
+      <div class="aa-impact-section">
+        <div class="aa-impact-head">
+          <strong data-i18n="aa.impact_title">SNP Amino Acid Impact Summary (Reference vs. Variants)</strong>
+          <span id="aaImpactCountBadge" class="track-count-pill">0</span>
+        </div>
+        <div class="table-wrap">
+          <table class="snp-table" id="aaImpactTable">
+            <thead>
+              <tr>
+                <th data-i18n="aa.col_pos">Ref Pos</th>
+                <th data-i18n="aa.col_status">Status</th>
+                <th data-i18n="aa.col_dna">DNA Change</th>
+                <th data-i18n="aa.col_codon">Codon Change</th>
+                <th data-i18n="aa.col_aa_change">Amino Acid Change</th>
+                <th data-i18n="aa.col_consequence">Consequence</th>
+                <th data-i18n="aa.col_samples">Affected Samples</th>
+              </tr>
+            </thead>
+            <tbody id="aaImpactTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dedicated Flags / Bookmarks Curation Panel -->
+  <section class="card" id="flagsPanel">
+    <div class="card-header">
+      <h2 class="card-title">
+        <span data-i18n="flags.title">&#128681; Bookmarks / Flags</span>
+        <span id="flagsCountBadge" class="badge badge-ref">0</span>
+      </h2>
+      <div class="chrom-group">
+        <button class="btn btn-sm" id="prevFlagBtn" type="button" data-i18n="flags.prev" title="Jump to previous flag">&larr; Prev Flag</button>
+        <button class="btn btn-sm" id="nextFlagBtn" type="button" data-i18n="flags.next" title="Jump to next flag">Next Flag &rarr;</button>
+        <button class="btn btn-sm btn-primary" id="panelAddFlagBtn" type="button" data-i18n="flags.add_here">+ Flag This Pos</button>
+        <button class="btn btn-sm" id="exportFlagsCsvBtn" type="button" data-i18n="flags.export_csv">Export Flags CSV</button>
+      </div>
+    </div>
+    <div class="flags-toolbar">
+      <div class="chrom-group" id="flagFilterPills">
+        <button type="button" class="btn btn-sm active" data-flag-filter="all" data-i18n="flags.filter_all">All</button>
+        <button type="button" class="btn btn-sm" data-flag-filter="confirmed" data-i18n="flags.filter_confirmed">&#9989; Confirmed</button>
+        <button type="button" class="btn btn-sm" data-flag-filter="review" data-i18n="flags.filter_review">&#9888;&#65039; Review</button>
+        <button type="button" class="btn btn-sm" data-flag-filter="artifact" data-i18n="flags.filter_artifact">&#10060; Artifact</button>
+        <button type="button" class="btn btn-sm" data-flag-filter="note" data-i18n="flags.filter_note">&#128681; Note</button>
+      </div>
+      <input type="text" id="flagSearchInput" class="mini-input" data-i18n-placeholder="flags.search_placeholder" placeholder="Search flag, position, sample, or note..." style="width:230px;font-family:var(--font-sans);">
+    </div>
+    <div class="flags-list" id="flagsList"></div>
+  </section>
+
+</main>
+
+<footer class="report-footer" id="reportFooter">
+  <span data-i18n="footer.generated">Generated with AB1 SNP Suite v1.0.0 &mdash; 100% Offline &amp; Local</span>
+  <span style="display:inline-flex;gap:8px;align-items:center;">
+    <button type="button" class="report-footer-btn" id="reportFooterHelpBtn" data-i18n="footer.help_btn">&#10067; Help &amp; Guide</button>
+    <button type="button" class="report-footer-btn" id="footerCiteBtn" data-i18n="footer.cite_btn">&#128214; Cite this tool</button>
+  </span>
+</footer>
+</div><!-- /#workspaceView -->
+
+<!-- Page 1: Tinder-Style SNP vs. Artifact Swipe Deck (#triageView) -->
+<div id="triageView" class="triage-shell hidden">
+  <section class="triage-banner">
+    <div class="chrom-group">
+      <strong data-i18n="triage.title">&#127183; Quick SNP Triage (Swipe Deck)</strong>
+      <button type="button" class="help-tip-btn" data-help-open="triage" data-i18n-title="help.tip_btn_title" title="Explain this section in Help Guide" aria-label="Help: Quick Swipe Triage">?</button>
+      <span id="triageFilterSummary" style="color:var(--text-muted);font-family:var(--font-mono);"></span>
+    </div>
+    <div class="chrom-group">
+      <label class="toggle-check hidden" id="triageMotifToggleWrap" title="Restrict deck to active motif matches from Workspace">
+        <input type="checkbox" id="triageUseMotifChk"> <span data-i18n="triage.motif_only">Motif Matches Only</span>
+      </label>
+      <div class="segmented" role="group" aria-label="Triage mode">
+        <button type="button" id="triageModeUnreviewedBtn" class="active" data-i18n="triage.unreviewed">Unreviewed Only</button>
+        <button type="button" id="triageModeAllBtn" data-i18n="triage.review_all">Review All Again</button>
+      </div>
+      <span id="triageProgressText" class="track-count-pill">0 / 0</span>
+    </div>
+    <div class="triage-progress-wrap"><div class="triage-progress-fill" id="triageProgressBar" style="width:0%;"></div></div>
+  </section>
+
+  <section class="triage-stage" id="triageStage">
+    <article class="triage-card" id="triageCard">
+      <div class="triage-stamp triage-stamp-right" id="triageStampRight" data-i18n="triage.stamp_right">RIGHT &rarr; CONFIRM LIST</div>
+      <div class="triage-stamp triage-stamp-left" id="triageStampLeft" data-i18n="triage.stamp_left">&larr; LEFT &middot; DISCARD / SKIP</div>
+      <div class="triage-card-head" id="triageCardHead">
+        <div class="chrom-group" id="triageCardMeta"></div>
+        <div class="chrom-group">
+          <span class="triage-drag-hint" data-i18n="triage.drag_hint">&harr; Drag card here left/right or use &larr;/&rarr; keys</span>
+          <button type="button" class="btn btn-sm" id="triageOpenWorkspaceBtn" data-i18n="triage.open_ws">&#128202; Open in Workspace</button>
+        </div>
+      </div>
+      <div class="triage-prompt">
+        <span data-i18n="triage.prompt_q">Is this position a real SNP or a sequencing artifact?</span>
+        <span style="font-size:11px;font-weight:500;opacity:0.85;" data-i18n="triage.prompt_keys">Drag header or keyboard: &larr;/A (Discard) &middot; &rarr;/D (Confirm List) &middot; Z (Undo) &middot; &darr; (Skip)</span>
+      </div>
+      <div class="triage-card-controls">
+        <div class="chrom-group">
+          <div class="segmented" id="triageSampleScope" role="group" aria-label="Sample Scope">
+            <button type="button" data-triage-scope="all" class="active" data-i18n="triage.scope_all">All</button>
+            <button type="button" data-triage-scope="variants" data-i18n="triage.scope_variants">Variants Only</button>
+            <button type="button" data-triage-scope="rep" data-i18n="triage.scope_rep">Representative</button>
+          </div>
+          <span id="triageSampleCountLabel" class="track-count-pill">0 / 0 samples</span>
+          <div class="segmented" role="group" aria-label="Triage View Mode">
+            <button type="button" id="triageStackedBtn" class="active">Stacked</button>
+            <button type="button" id="triageOverlayBtn">Overlay</button>
+          </div>
+          <button type="button" class="btn btn-sm" id="triageRcBtn">RC View</button>
+          <div class="slider-group">
+            <label for="triageXZoom">X-Zoom:</label>
+            <input type="range" id="triageXZoom" min="0.25" max="3.0" step="0.05" value="1.0">
+            <span id="triageXZoomVal" style="font-family:var(--font-mono);font-size:11px;">1.00x</span>
+          </div>
+          <div class="slider-group">
+            <label for="triageYGain">Y-Gain:</label>
+            <input type="range" id="triageYGain" min="0.4" max="3.5" step="0.05" value="1.0">
+            <span id="triageYGainVal" style="font-family:var(--font-mono);font-size:11px;">1.00x</span>
+          </div>
+        </div>
+        <span id="triageGenotypeSummary" style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);"></span>
+      </div>
+      <div class="triage-chrom-scroll" id="triageChromScroll">
+        <div class="triage-sticky-ref">
+          <canvas id="triageRefCanvas" style="display:block;"></canvas>
+        </div>
+        <canvas id="triageChromCanvas" style="display:block;margin-top:4px;"></canvas>
+      </div>
+      <div class="triage-actions-bar">
+        <button type="button" class="btn btn-swipe-left" id="swipeLeftBtn" data-i18n="triage.swipe_left" title="Swipe Left — Discard / Artifact (Left Arrow or A)">&larr; Swipe Left (Discard / Artifact)</button>
+        <button type="button" class="btn" id="swipeUndoBtn" data-i18n="triage.undo" title="Undo last swipe (Z or Backspace)">&#8617; Undo</button>
+        <button type="button" class="btn" id="swipeSkipBtn" data-i18n="triage.skip" title="Skip to next card without deciding (Down Arrow)">Skip &darr;</button>
+        <button type="button" class="btn btn-swipe-right" id="swipeRightBtn" data-i18n="triage.swipe_right" title="Swipe Right — Add to Confirmation List (Right Arrow or D)">Swipe Right (Confirm List) &rarr;</button>
+      </div>
+    </article>
+
+    <div class="card hidden" id="triageEmptyCard" style="width:100%;max-width:680px;text-align:center;padding:34px 24px;">
+      <h2 style="margin:0 0 8px;font-size:19px;" id="triageEmptyTitle" data-i18n="triage.empty_done">&#127881; All Reviewed!</h2>
+      <p style="margin:0 0 16px;font-size:13px;color:var(--text-muted);" id="triageEmptyDesc"></p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+        <button type="button" class="btn btn-primary" id="triageGoConfirmBtn" data-i18n="triage.go_confirm">&#9989; Go to Confirmation List</button>
+        <button type="button" class="btn" id="triageReviewAgainBtn" data-i18n="triage.review_all">Review All Again</button>
+        <button type="button" class="btn" id="triageResetDeckBtn" data-i18n="triage.reset_deck">Reset Decisions</button>
+      </div>
+    </div>
+  </section>
+</div><!-- /#triageView -->
+
+<!-- Page 2: Right-Swiped Review & Final Real SNP Confirmation (#confirmView) -->
+<div id="confirmView" class="confirm-shell hidden">
+  <section class="kpi-grid" id="confirmKpiGrid"></section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title" data-i18n="confirm.title">&#9989; Confirmed List &mdash; Final SNP Verification</h2>
+      <div class="chrom-group">
+        <button type="button" class="btn btn-sm btn-primary" id="exportConfirmedXlsxBtn" data-i18n="confirm.export_xlsx">&#9989; Export Confirmed SNPs (.xlsx)</button>
+        <button type="button" class="btn btn-sm" id="exportConfirmedCsvBtn" data-i18n="confirm.export_csv">&#9989; Export Confirmed SNPs CSV</button>
+      </div>
+    </div>
+    <div class="flags-toolbar">
+      <div class="chrom-group" id="confirmFilterTabs">
+        <button type="button" class="btn btn-sm active" data-confirm-tab="right" data-i18n="confirm.tab_right">Right-Swiped (All)</button>
+        <button type="button" class="btn btn-sm" data-confirm-tab="confirmed_snp" data-i18n="confirm.tab_confirmed">&#9989; Confirmed Real SNPs</button>
+        <button type="button" class="btn btn-sm" data-confirm-tab="rejected_artifact" data-i18n="confirm.tab_rejected">&#10060; Rejected Artifacts</button>
+        <button type="button" class="btn btn-sm" data-confirm-tab="left" data-i18n="confirm.tab_left">&larr; Left-Swiped (Discarded)</button>
+      </div>
+      <span id="confirmListCount" class="track-count-pill">0</span>
+    </div>
+    <div class="card-body">
+      <div class="confirm-list" id="confirmList"></div>
+    </div>
+  </section>
+</div><!-- /#confirmView -->
+
+<!-- FinchTV-style Trace & Sequence Info Modal -->
+<div class="modal-backdrop hidden" id="traceInfoModal" role="dialog" aria-modal="true" aria-label="Trace Info">
+  <div class="modal-card">
+    <div class="card-header">
+      <h2 class="card-title">Trace &amp; Sequence Info</h2>
+      <div class="chrom-group">
+        <select id="traceInfoSampleSelect" class="mini-input" style="max-width:240px;"></select>
+        <button class="btn btn-sm btn-primary" id="copyFullFastaBtn" type="button">Copy Full FASTA</button>
+        <button class="btn btn-sm" id="closeTraceInfoBtn" type="button" data-i18n="btn.close">Close</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="modal-grid" id="traceInfoStats"></div>
+      <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">Full Aligned Sequence</div>
+      <div class="modal-seq-box" id="traceInfoSeq"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Create New Study Modal -->
+<div class="modal-backdrop hidden" id="newStudyModal" role="dialog" aria-modal="true" aria-label="Create New Study">
+  <div class="modal-card">
+    <div class="card-header">
+      <h2 class="card-title" data-i18n="modal.new_study_title">+ Create New Study</h2>
+      <button class="btn btn-sm" id="closeNewStudyBtn" type="button" data-i18n="btn.close">Close</button>
+    </div>
+    <div class="card-body">
+      <div class="offline-callout hidden" id="newStudyOfflineNotice">
+        <strong>Offline HTML Mode:</strong> Launch the local web app (<code>AB1_SNP_Suite_Baslat.command</code> or <code>ab1-snp serve</code>) to align raw <code>.ab1</code> files and create new studies. In offline mode you can still export/open <code>.ab1proj.json</code> study bundles.
+      </div>
+      <div id="newStudyFormWrap">
+        <div class="field" style="margin-bottom:10px;">
+          <label for="newStudyName"><strong data-i18n="modal.study_name">Study Name</strong></label>
+          <input type="text" id="newStudyName" placeholder="e.g. BRCA1_Exon11_Cohort">
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="newStudyDesc" data-i18n="modal.study_desc">Description / Notes (optional)</label>
+          <input type="text" id="newStudyDesc" placeholder="e.g. Exon 2-3 Sanger panel, 2026 cohort">
+        </div>
+        <div class="upload-grid" style="margin-bottom:12px;">
+          <div>
+            <label class="dropzone" id="newStudyRefDrop" style="display:block;margin-bottom:8px;">
+              <input type="file" id="newStudyRefFile" accept=".fa,.fasta,.fna,.txt">
+              <div><strong data-i18n="modal.upload_ref">Upload Reference FASTA</strong></div>
+              <div style="font-size:11px;color:var(--text-faint);margin-top:3px;">Drag &amp; drop or choose .fasta / .fa</div>
+              <div class="file-chips" id="newStudyRefChip"></div>
+            </label>
+            <div class="field">
+              <label for="newStudyRefText" data-i18n="modal.paste_ref">or Paste Reference Sequence (FASTA / plain sequence)</label>
+              <textarea id="newStudyRefText" class="modal-textarea" placeholder=">Reference_Name&#10;ATGCGTACGT..."></textarea>
+            </div>
+          </div>
+          <div>
+            <label class="dropzone" id="newStudyAb1Drop" style="display:block;height:100%;">
+              <input type="file" id="newStudyAb1Input" accept=".ab1,.AB1" multiple>
+              <div><strong data-i18n="modal.upload_ab1">.ab1 Chromatogram Files</strong></div>
+              <div style="font-size:11px;color:var(--text-faint);margin-top:3px;">Drag &amp; drop or choose multiple .ab1 files</div>
+              <div class="file-chips" id="newStudyAb1Chips"></div>
+            </label>
+          </div>
+        </div>
+        <div class="param-row">
+          <label class="field">Min Phred<input type="number" id="nsMinPhred" value="20" min="0" max="60" step="1"></label>
+          <label class="field">Min Het Ratio<input type="number" id="nsMinHet" value="0.25" min="0.05" max="0.95" step="0.01"></label>
+          <label class="field">Trim Error<input type="number" id="nsTrimErr" value="0.05" min="0.001" max="0.5" step="0.005"></label>
+          <button class="btn btn-primary" id="createStudySubmitBtn" type="button" data-i18n="modal.analyze_save">Analyze &amp; Save</button>
+          <span class="status-msg" id="newStudyStatus"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add .ab1 Modal -->
+<div class="modal-backdrop hidden" id="addAb1Modal" role="dialog" aria-modal="true" aria-label="Add .ab1 Files to Study">
+  <div class="modal-card">
+    <div class="card-header">
+      <h2 class="card-title" data-i18n="modal.add_ab1_title">+ Add .ab1 Files to Study</h2>
+      <button class="btn btn-sm" id="closeAddAb1Btn" type="button" data-i18n="btn.close">Close</button>
+    </div>
+    <div class="card-body">
+      <div class="offline-callout hidden" id="addAb1OfflineNotice">
+        <strong>Offline HTML Mode:</strong> Launch the local web app (<code>AB1_SNP_Suite_Baslat.command</code> or <code>ab1-snp serve</code>) to add new <code>.ab1</code> files and re-align.
+      </div>
+      <div id="addAb1FormWrap">
+        <div id="addAb1TargetInfo" style="font-size:13px;margin-bottom:10px;color:var(--text-muted);"></div>
+        <div class="offline-callout hidden" id="addAb1PinnedNotice">
+          <div><strong>Pinned Study:</strong> The original study is protected. You can add new <code>.ab1</code> files by creating an editable copy:</div>
+          <div class="param-row" style="margin-top:8px;">
+            <label class="field" style="flex:1;">New Copy Name<input type="text" id="dupAddCopyName" placeholder="e.g. Study_Extended"></label>
+          </div>
+        </div>
+        <label class="dropzone" id="addAb1Drop" style="display:block;margin-bottom:12px;">
+          <input type="file" id="addAb1Input" accept=".ab1,.AB1" multiple>
+          <div><strong>.ab1 Files to Add</strong></div>
+          <div style="font-size:11px;color:var(--text-faint);margin-top:3px;">Drag &amp; drop or choose files</div>
+          <div class="file-chips" id="addAb1Chips"></div>
+        </label>
+        <div class="param-row">
+          <button class="btn btn-primary" id="addAb1SubmitBtn" type="button" data-i18n="modal.add_ab1_submit">Add &amp; Re-Analyze</button>
+          <button class="btn btn-primary hidden" id="dupAndAddAb1Btn" type="button" data-i18n="modal.dup_and_add">Create Copy &amp; Add</button>
+          <span class="status-msg" id="addAb1Status"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Flag / Bookmark Modal -->
+<div class="modal-backdrop hidden" id="flagModal" role="dialog" aria-modal="true" aria-label="Add or Edit Flag">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="card-header">
+      <h2 class="card-title" id="flagModalTitle" data-i18n="flags.modal_title">&#128681; Add / Edit Flag</h2>
+      <button class="btn btn-sm" id="closeFlagModalBtn" type="button" data-i18n="btn.close">Close</button>
+    </div>
+    <div class="card-body">
+      <div class="param-row" style="margin-bottom:10px;">
+        <label class="field"><strong data-i18n="flags.start_pos">Start Pos</strong><input type="number" id="flagPosInput" min="1" step="1"></label>
+        <label class="field"><span data-i18n="flags.end_pos">End Pos (optional)</span><input type="number" id="flagEndPosInput" min="1" step="1" placeholder="Leave blank for single base"></label>
+      </div>
+      <div class="param-row" style="margin-bottom:10px;">
+        <label class="field" style="flex:1;"><strong data-i18n="flags.status">Status</strong>
+          <select id="flagStatusSelect" class="mini-input" style="font-family:var(--font-sans);font-weight:600;padding:6px 8px;">
+            <option value="confirmed">&#9989; Confirmed (confirmed)</option>
+            <option value="review">&#9888;&#65039; Review (review)</option>
+            <option value="artifact">&#10060; Artifact (artifact)</option>
+            <option value="note" selected>&#128681; Bookmark / Note (note)</option>
+          </select>
+        </label>
+        <label class="field" style="flex:1;"><span data-i18n="flags.sample_opt">Sample Tag (optional)</span>
+          <select id="flagSampleSelect" class="mini-input" style="font-family:var(--font-mono);padding:6px 8px;"></select>
+        </label>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="flagLabelInput"><strong data-i18n="flags.label">Short Title / Label</strong></label>
+        <input type="text" id="flagLabelInput" placeholder="e.g. Verified Het SNP, Poly-G shift, Re-sequence">
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label for="flagNoteInput"><strong data-i18n="flags.note">Detailed Note</strong></label>
+        <textarea id="flagNoteInput" class="modal-textarea" style="min-height:74px;font-family:var(--font-sans);" placeholder="Chromatogram observations..."></textarea>
+      </div>
+      <div class="param-row">
+        <button class="btn btn-primary" id="saveFlagBtn" type="button" data-i18n="flags.save">&#128681; Save Flag</button>
+        <span class="status-msg" id="flagModalStatus"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Study Metadata Modal -->
+<div class="modal-backdrop hidden" id="editStudyMetaModal" role="dialog" aria-modal="true" aria-label="Edit Study Details">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="card-header">
+      <h2 class="card-title" data-i18n="modal.edit_meta_title">Edit Study Details</h2>
+      <button class="btn btn-sm" id="closeEditMetaBtn" type="button" data-i18n="btn.close">Close</button>
+    </div>
+    <div class="card-body">
+      <div class="field" style="margin-bottom:12px;">
+        <label for="editMetaNameInput"><strong data-i18n="modal.study_name">Study Name</strong></label>
+        <input type="text" id="editMetaNameInput" placeholder="Study name">
+        <div id="editMetaPinnedHint" class="hidden" style="font-size:11px;color:#b45309;margin-top:4px;">Pinned study name cannot be modified; you can update its description.</div>
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label for="editMetaDescInput"><strong data-i18n="modal.study_desc">Description / Notes</strong></label>
+        <textarea id="editMetaDescInput" class="modal-textarea" style="min-height:80px;font-family:var(--font-sans);" placeholder="Short notes about this study..."></textarea>
+      </div>
+      <div class="param-row">
+        <button class="btn btn-primary" id="saveEditMetaBtn" type="button" data-i18n="modal.save_changes">Save Changes</button>
+        <span class="status-msg" id="editMetaStatus"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Help & Interactive User Guide Modal -->
+<div class="modal-backdrop hidden" id="helpModal" role="dialog" aria-modal="true" aria-label="AB1 SNP Suite Help and User Guide">
+  <div class="modal-card help-modal-card">
+    <div class="card-header">
+      <h2 class="card-title" data-i18n="help.modal_title">&#10067; AB1 SNP Suite &mdash; Interactive User Guide &amp; Reference</h2>
+      <button class="btn btn-sm" id="closeHelpModalBtn" type="button" data-i18n="btn.close">Close</button>
+    </div>
+    <div class="help-search-bar">
+      <input type="text" id="helpSearchInput" class="mini-input help-search-input" data-i18n-placeholder="help.search_placeholder" placeholder="Search any feature, parameter, or term (e.g. frame, phred, F/R, HWE, swipe)..." aria-label="Search help topics">
+      <span id="helpSearchStatus" class="help-search-status"></span>
+    </div>
+    <div class="help-layout">
+      <nav class="help-sidebar" id="helpSidebarNav" aria-label="Help Sections"></nav>
+      <div class="help-content" id="helpContentPane"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Cite Modal (BibTeX / APA / RIS) -->
+<div class="modal-backdrop hidden" id="citeModal" role="dialog" aria-modal="true" aria-label="Cite AB1 SNP Suite">
+  <div class="modal-card" style="max-width:620px;">
+    <div class="card-header">
+      <h2 class="card-title" data-i18n="cite.modal_title">&#128214; Cite AB1 SNP Suite</h2>
+      <button class="btn btn-sm" id="closeCiteModalBtn" type="button" data-i18n="btn.close">Close</button>
+    </div>
+    <div class="card-body">
+      <p style="margin:0 0 10px;font-size:12.5px;color:var(--text-muted);" data-i18n="cite.subtitle">If you use AB1 SNP Suite in your research, please cite it using one of the formats below:</p>
+      <div class="cite-meta-box" id="citeAuthorBox"></div>
+      <div class="cite-tabs" id="citeTabs" role="tablist">
+        <button type="button" class="btn btn-sm cite-tab active" data-cite-tab="bibtex" data-i18n="cite.tab_bibtex">BibTeX</button>
+        <button type="button" class="btn btn-sm cite-tab" data-cite-tab="apa" data-i18n="cite.tab_apa">APA (7th ed.)</button>
+        <button type="button" class="btn btn-sm cite-tab" data-cite-tab="ris" data-i18n="cite.tab_ris">RIS</button>
+      </div>
+      <pre class="cite-code" id="citeCodeBlock"></pre>
+      <div class="param-row" style="margin-top:12px;">
+        <button type="button" class="btn btn-primary" id="copyCiteBtn" data-i18n="cite.copy_btn">Copy Citation</button>
+        <span class="status-msg" id="citeCopyStatus"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toastBanner" class="toast-bar hidden" role="status" aria-live="polite"></div>
+
+<script id="citationMetaJson" type="application/json">__CITATION_META_JSON__</script>
+<script id="initialProjectsJson" type="application/json">__INITIAL_PROJECTS_JSON__</script>
+<script id="initialProjectMetaJson" type="application/json">__PROJECT_META_JSON__</script>
+<script id="reportDataJson" type="application/json">__PAYLOAD_JSON__</script>
+<script>
+/*__INLINE_JS__*/
+</script>
+</body>
+</html>
