@@ -73,6 +73,7 @@ class TestCitationModule(unittest.TestCase):
         self.assertIn("year         = {2026},", bib)
         self.assertIn("license      = {MIT},", bib)
         self.assertIn("url          = {https://github.com/umutpvet/ab1-snp-suite},", bib)
+        self.assertIn("doi          = {10.5281/zenodo.25136490},", bib)
         self.assertTrue(bib.strip().endswith("}"))
 
     def test_format_apa(self) -> None:
@@ -80,7 +81,7 @@ class TestCitationModule(unittest.TestCase):
         self.assertEqual(
             apa,
             "Polat, U. (2026). AB1 SNP Suite (Version 1.0.0) [Computer software]. "
-            "https://github.com/umutpvet/ab1-snp-suite",
+            "https://doi.org/10.5281/zenodo.25136490",
         )
 
     def test_format_ris(self) -> None:
@@ -90,6 +91,7 @@ class TestCitationModule(unittest.TestCase):
         self.assertIn("PY  - 2026", ris)
         self.assertIn("VL  - 1.0.0", ris)
         self.assertIn("UR  - https://github.com/umutpvet/ab1-snp-suite", ris)
+        self.assertIn("DO  - 10.5281/zenodo.25136490", ris)
         self.assertTrue(ris.strip().endswith("ER  -"))
 
     def test_format_cff(self) -> None:

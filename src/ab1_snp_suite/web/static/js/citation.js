@@ -20,7 +20,7 @@
     ],
     repo_host: "github.com",
     repo_path: "umutpvet/ab1-snp-suite",
-    doi: "",
+    doi: "10.5281/zenodo.25136490",
     citation_key: "polat2026ab1snpsuite"
   };
 

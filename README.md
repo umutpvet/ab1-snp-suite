@@ -1,6 +1,7 @@
 # AB1 SNP Suite (`v1.0.0`)
 
 [![CI](https://github.com/umutpvet/ab1-snp-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/umutpvet/ab1-snp-suite/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25136490.svg)](https://doi.org/10.5281/zenodo.25136490)
 [![PyPI Version](https://img.shields.io/pypi/v/ab1-snp-suite)](https://pypi.org/project/ab1-snp-suite/)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -164,20 +165,17 @@ If you use **AB1 SNP Suite** in academic research, publications, or theses, plea
   year         = {2026},
   license      = {MIT},
   url          = {https://github.com/umutpvet/ab1-snp-suite},
+  doi          = {10.5281/zenodo.25136490},
 }
 ```
 
 ### APA (7th Edition)
 
-> Polat, U. (2026). *AB1 SNP Suite* (Version 1.0.0) [Computer software]. https://github.com/umutpvet/ab1-snp-suite
+> Polat, U. (2026). *AB1 SNP Suite* (Version 1.0.0) [Computer software]. https://doi.org/10.5281/zenodo.25136490
 
-### Archival DOI via Zenodo (For Maintainers)
+### Permanent Archival DOI (Zenodo)
 
-To mint a permanent versioned DOI for every release:
-
-1. Connect `umutpvet/ab1-snp-suite` to [Zenodo](https://zenodo.org/) (GitHub → Settings → Zenodo integration).
-2. Publish a GitHub Release tag (e.g., `v1.0.0`) — Zenodo automatically reads `CITATION.cff` and mints a DOI.
-3. Add the minted DOI to `CITATION_META["doi"]` in `src/ab1_snp_suite/citation.py`, regenerate `CITATION.cff`, and add the Zenodo DOI badge to this README.
+- **Zenodo DOI:** [`10.5281/zenodo.25136490`](https://doi.org/10.5281/zenodo.25136490)
 
 ---
 
