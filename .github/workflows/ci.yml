@@ -38,6 +38,14 @@ jobs:
           PYTHONUTF8: "1"
         run: python -m unittest discover -s tests -v
 
+      - name: Emit failure summary annotation
+        if: failure()
+        env:
+          PYTHONPATH: src
+          PYTHONUTF8: "1"
+        run: |
+          python -c "import subprocess, sys; p = subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests'], capture_output=True, text=True); lines = [l.strip() for l in (p.stderr or '').splitlines() if l.strip()]; print('::error::' + ' || '.join(lines[-20:]))"
+
       - name: Install package locally (no external runtime dependencies)
         run: |
           python -m pip install --upgrade pip setuptools
