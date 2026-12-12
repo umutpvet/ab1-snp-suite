@@ -8,10 +8,23 @@ import email.policy
 import json
 import os
 import re
+import socketserver
 import tempfile
 import threading
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+
+class _FastThreadingHTTPServer(ThreadingHTTPServer):
+    """ThreadingHTTPServer that avoids slow reverse-DNS `socket.getfqdn()` on bind."""
+
+    allow_reuse_address = True
+
+    def server_bind(self) -> None:
+        socketserver.TCPServer.server_bind(self)
+        host, port = self.server_address[:2]
+        self.server_name = str(host)
+        self.server_port = int(port)
 from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import unquote, urlparse
 
@@ -973,7 +986,7 @@ def create_webapp_server(
             except Exception as exc:
                 self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": f"Analysis failed: {exc}"})
 
-    server = ThreadingHTTPServer((host, port), AB1WebHandler)
+    server = _FastThreadingHTTPServer((host, port), AB1WebHandler)
     return server
 
 
