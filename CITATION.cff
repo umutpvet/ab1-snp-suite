@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use AB1 SNP Suite in your research, please cite it using the metadata below."
 title: "AB1 SNP Suite"
-abstract: "Zero-dependency Python Sanger (.ab1) chromatogram parser, reference aligner, heterozygous SNP/indel caller, and offline FinchTV-style interactive comparator."
+abstract: "Zero-dependency Python software for Sanger (.ab1) chromatogram visualization, heterozygous SNP/indel calling, F/R concordance, and coding amino acid annotation."
 type: software
 version: "1.0.0"
 date-released: "2026-12-11"

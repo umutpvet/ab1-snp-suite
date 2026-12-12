@@ -49,7 +49,7 @@
             title: "3 Ana G\u00f6r\u00fcn\u00fcm Sekmesi",
             tags: "sekme \u00e7al\u0131\u015fma alan\u0131 triage teyit workspace",
             body: "<ul class=\"help-list\">"
-              + "<li><strong>&#128202; \u00c7al\u0131\u015fma Alan\u0131 (Workspace):</strong> T\u00fcm analiz ara\u00e7lar\u0131: QC tablosu, Exon/CDS y\u00f6neticisi, Focus aral\u0131\u011f\u0131, SNP Matrisi, FinchTV tarz\u0131 kromatogram kar\u015f\u0131la\u015ft\u0131r\u0131c\u0131 ve Flag paneli.</li>"
+              + "<li><strong>&#128202; \u00c7al\u0131\u015fma Alan\u0131 (Workspace):</strong> T\u00fcm analiz ara\u00e7lar\u0131: QC tablosu, Exon/CDS y\u00f6neticisi, Focus aral\u0131\u011f\u0131, SNP Matrisi, etkile\u015fimli kromatogram kar\u015f\u0131la\u015ft\u0131r\u0131c\u0131, Amino Asit paneli ve Flag paneli.</li>"
               + "<li><strong>&#127183; H\u0131zl\u0131 Tarama (Quick Swipe Triage):</strong> Aktif filtrelerinizdeki aday SNP'leri kart kart g\u00f6sterir; sa\u011fa kayd\u0131rarak Teyit Listesi'ne al\u0131r, sola kayd\u0131rarak artefakt diye elersiniz.</li>"
               + "<li><strong>&#9989; Teyit Listesi (Confirmed List):</strong> Sa\u011fa kayd\u0131rd\u0131\u011f\u0131n\u0131z ger\u00e7ek SNP'leri son kez inceler, not ekler ve <strong>yaln\u0131zca onayl\u0131 ger\u00e7ek SNP'lerden</strong> olu\u015fan temiz Excel/CSV d\u0131\u015fa aktar\u0131rs\u0131n\u0131z.</li>"
               + "</ul>"
@@ -60,7 +60,7 @@
         id: "chromatogram",
         icon: "&#128200;",
         title: "Kromatogram & G\u00f6r\u00fcnt\u00fcleyici",
-        subtitle: "FinchTV tarz\u0131 pik inceleme, koordinat modlar\u0131 ve se\u00e7im ara\u00e7lar\u0131",
+        subtitle: "Etkile\u015fimli pik inceleme, koordinat modlar\u0131 ve se\u00e7im ara\u00e7lar\u0131",
         cards: [
           {
             title: "Temel Kromatogram Kontrolleri",
@@ -281,7 +281,7 @@
           {
             title: "What is AB1 SNP Suite?",
             tags: "overview intro about ab1 sanger",
-            body: "<p><strong>AB1 SNP Suite</strong> is a zero-dependency, <strong>100% local &amp; offline</strong> bioinformatics application that parses Sanger sequencing (<code>.ab1</code> / ABIF) chromatograms, aligns them to a reference FASTA, calls homozygous SNPs, heterozygous double peaks (IUPAC), and indels, and provides a FinchTV-style interactive comparator.</p>"
+            body: "<p><strong>AB1 SNP Suite</strong> is a zero-dependency, <strong>100% local &amp; offline</strong> bioinformatics application that parses Sanger sequencing (<code>.ab1</code> / ABIF) chromatograms, aligns them to a reference FASTA, calls homozygous SNPs, heterozygous double peaks (IUPAC), and indels, and provides an interactive multi-sample chromatogram comparator and amino acid translator.</p>"
               + "<div class=\"help-callout help-callout-info\"><strong>Privacy Guarantee:</strong> Your sequencing traces never leave your computer. All alignment, calling, and report generation run locally.</div>"
           },
           {
@@ -299,7 +299,7 @@
             title: "3 Main View Tabs",
             tags: "tabs workspace triage confirm views",
             body: "<ul class=\"help-list\">"
-              + "<li><strong>&#128202; Workspace:</strong> Complete analysis hub: Sample QC, Exon/CDS Region Manager, Focus Range, SNP Matrix, FinchTV-style Chromatogram Comparator, and Flags panel.</li>"
+              + "<li><strong>&#128202; Workspace:</strong> Complete analysis hub: Sample QC, Exon/CDS Region Manager, Focus Range, SNP Matrix, Interactive Chromatogram Comparator, Amino Acid panel, and Flags panel.</li>"
               + "<li><strong>&#127183; Quick Swipe Triage:</strong> Presents every candidate SNP matching your active Workspace filters as a rapid review deck: swipe right to Confirm Queue, left to Artifact.</li>"
               + "<li><strong>&#9989; Confirmed List:</strong> Final verification table for right-swiped SNPs with notes and 1-click export of <strong>Confirmed Real SNPs Only</strong> (Excel &amp; CSV).</li>"
               + "</ul>"
@@ -310,7 +310,7 @@
         id: "chromatogram",
         icon: "&#128200;",
         title: "Chromatogram & Viewer",
-        subtitle: "FinchTV-style trace controls, numbering modes & selection tools",
+        subtitle: "Interactive trace controls, numbering modes & selection tools",
         cards: [
           {
             title: "Core Chromatogram Controls",
@@ -532,7 +532,7 @@
           {
             title: "Was ist AB1 SNP Suite?",
             tags: "uebersicht einleitung ab1 sanger",
-            body: "<p><strong>AB1 SNP Suite</strong> ist eine abh\u00e4ngigkeitsfreie, <strong>100% lokale &amp; offline</strong> lauff\u00e4hige Bioinformatik-Anwendung zum Parsen von Sanger-Chromatogrammen (<code>.ab1</code> / ABIF), Referenz-Alignment, Erkennen homozygoter SNPs, heterozygoter Doppelpeaks (IUPAC) und Indels sowie zum FinchTV-\u00e4hnlichen interaktiven Spurenvergleich.</p>"
+            body: "<p><strong>AB1 SNP Suite</strong> ist eine abh\u00e4ngigkeitsfreie, <strong>100% lokale &amp; offline</strong> lauff\u00e4hige Bioinformatik-Anwendung zum Parsen von Sanger-Chromatogrammen (<code>.ab1</code> / ABIF), Referenz-Alignment, Erkennen homozygoter SNPs, heterozygoter Doppelpeaks (IUPAC) und Indels sowie zum interaktiven Multi-Proben-Spurenvergleich und Aminos\u00e4ure-\u00dcbersetzung.</p>"
               + "<div class=\"help-callout help-callout-info\"><strong>Datenschutzgarantie:</strong> Ihre Sequenzierdaten verlassen niemals Ihren Computer. Alle Analysen und Exporte erfolgen rein lokal.</div>"
           },
           {
@@ -561,7 +561,7 @@
         id: "chromatogram",
         icon: "&#128200;",
         title: "Chromatogramm & Viewer",
-        subtitle: "FinchTV-Steuerung, Koordinatenmodi & Auswahlwerkzeuge",
+        subtitle: "Interaktive Spurensteuerung, Koordinatenmodi & Auswahlwerkzeuge",
         cards: [
           {
             title: "Zentrale Chromatogramm-Steuerung",
@@ -758,7 +758,7 @@
           {
             title: "Qu'est-ce qu'AB1 SNP Suite ?",
             tags: "presentation introduction ab1 sanger",
-            body: "<p><strong>AB1 SNP Suite</strong> est une application bioinformatique sans d\u00e9pendance externe, <strong>100% locale &amp; hors ligne</strong>, qui analyse les chromatogrammes Sanger (<code>.ab1</code> / ABIF), les aligne sur une s\u00e9quence FASTA de r\u00e9f\u00e9rence, d\u00e9tecte les SNP homozygotes, pics doubles h\u00e9t\u00e9rozygotes (IUPAC) et indels, avec un comparateur interactif de style FinchTV.</p>"
+            body: "<p><strong>AB1 SNP Suite</strong> est une application bioinformatique sans d\u00e9pendance externe, <strong>100% locale &amp; hors ligne</strong>, qui analyse les chromatogrammes Sanger (<code>.ab1</code> / ABIF), les aligne sur une s\u00e9quence FASTA de r\u00e9f\u00e9rence, d\u00e9tecte les SNP homozygotes, pics doubles h\u00e9t\u00e9rozygotes (IUPAC) et indels, avec comparateur interactif et traduction en acides amin\u00e9s.</p>"
               + "<div class=\"help-callout help-callout-info\"><strong>Confidentialit\u00e9 :</strong> Vos fichiers de s\u00e9quen\u00e7age ne quittent jamais votre ordinateur. Tous les calculs s'ex\u00e9cutent localement.</div>"
           },
           {
@@ -787,7 +787,7 @@
         id: "chromatogram",
         icon: "&#128200;",
         title: "Chromatogramme & Vue",
-        subtitle: "Contr\u00f4les FinchTV, modes de coordonn\u00e9es & outils de s\u00e9lection",
+        subtitle: "Contr\u00f4les interactifs, modes de coordonn\u00e9es & outils de s\u00e9lection",
         cards: [
           {
             title: "Contr\u00f4les principaux du chromatogramme",

@@ -5,7 +5,7 @@
 
   var FALLBACK_META = {
     title: "AB1 SNP Suite",
-    subtitle: "Zero-dependency Python Sanger (.ab1) chromatogram parser, reference aligner, heterozygous SNP/indel caller, and offline FinchTV-style interactive comparator",
+    subtitle: "Zero-dependency Python software for Sanger (.ab1) chromatogram visualization, heterozygous SNP/indel calling, F/R concordance, and coding amino acid annotation",
     version: "1.0.0",
     release_date: "2026-12-11",
     year: 2026,

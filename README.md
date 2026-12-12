@@ -7,7 +7,7 @@
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero%20(stdlib%20only)-brightgreen)](#installation--kurulum)
 [![Citation: CFF 1.2.0](https://img.shields.io/badge/citation-CFF%201.2.0-orange)](CITATION.cff)
 
-**Zero-dependency, pure-Python (3.9+ standard library only) Sanger sequencing (`.ab1` / ABIF) chromatogram parser, reference aligner, heterozygous SNP & indel caller, Forward/Reverse strand concordance analyzer, Exon/CDS amino-acid consequence annotator, multi-sample genotype matrix exporter, offline FinchTV-style HTML5 Chromatogram Comparator, and local Multi-Study desktop/web application.**
+**Zero-dependency, pure-Python (3.9+ standard library only) software for Sanger sequencing (`.ab1` / ABIF) chromatogram visualization, reference alignment, heterozygous SNP & indel calling, Forward/Reverse strand concordance, Exon/CDS amino-acid translation, multi-sample genotype matrix export, 100% offline HTML5 reports, and a local Multi-Study desktop/web application.**
 
 > **Türkçe Özet:** Hiçbir harici paket gerektirmeyen (yalnızca Python 3.9+ standart kütüphanesi), `.ab1` (Sanger ABIF) kromatogramlarını referans FASTA dizisine hizalayan; homozigot SNP, heterozigot çift pik (IUPAC) ve indel varyantlarını tespit eden; **Forward + Reverse (F/R) zincir uyumu (`Concordance`)**, **Exon/CDS kodon ve amino asit çevirisi (`Synonymous / Missense / Nonsense / Frameshift`, `p.Arg25His`)**, tam **`EN / TR / DE / FR` 4 dilli arayüz & etkileşimli Yardım Kılavuzu (`?`)**, uygulama içi **`📖 Cite` akademik atıf penceresi**, **Ana Sayfa (`Home`)**, **kalıcı çoklu çalışma kütüphanesi (`ProjectStore`)**, **2 aşamalı hızlı SNP triyajı** ve **%100 çevrimdışı tek-dosya HTML5 kromatogram raporu** sunan açık kaynaklı biyoenformatik uygulaması.
 
@@ -34,7 +34,7 @@
 - **Pure-Python ABIF (`.ab1`) Parser & Orientation-Aware Aligner**:
   - Reads `DATA` 9–12 dye traces, `FWO_` channel order, `PBAS`, `PCON` (Phred scores), `PLOC`, and `SMPL` with Mott quality trimming.
   - Automatically detects read orientation (`+ FWD` / `- RC-normalized`), reverse-complementing traces (`A↔T`, `C↔G`) so forward and reverse primer reads align pixel-for-pixel on the exact same reference coordinate.
-- **FinchTV / SnapGene-Style Interactive Chromatogram Comparator**:
+- **Interactive Offline HTML5 Chromatogram Comparator**:
   - **True Fixed-Width Viewport X-Zoom (`0.15x`–`4.0x`)**, synced numeric inputs (`Min Phred`, `Min Secondary Ratio`, `X-Zoom`, `Y-Gain`), **Stacked & Overlay Views**, **RC View (`3'→5'`)**, **Auto-Scale Y**, **Phred Q-cutoff line**, **Peak Inspector**, **Trace Info**, Dark/Light theme, and crisp **PNG** & vector **SVG** export.
   - **3 Coordinate Numbering Modes**: Reference (`Ref Pos`), Sample-native `.ab1` (`Own AB1 Pos` / `Sample_AB1_Pos`), and Region-relative (`Region Pos`).
   - **Exon/Intron Region Manager & 🎯 Focus Range**: Author regions inline or from drag-selection, display color-coded bands on the Minimap and Sticky Reference track, filter SNPs/exports by region, or lock the entire workspace to `[start..end]`.
@@ -159,7 +159,7 @@ If you use **AB1 SNP Suite** in academic research, publications, or theses, plea
 ```bibtex
 @software{polat2026ab1snpsuite,
   author       = {Polat, Umut},
-  title        = {AB1 SNP Suite: Zero-dependency Python Sanger (.ab1) chromatogram parser, reference aligner, heterozygous SNP/indel caller, and offline FinchTV-style interactive comparator},
+  title        = {AB1 SNP Suite: Zero-dependency Python software for Sanger (.ab1) chromatogram visualization, heterozygous SNP/indel calling, F/R concordance, and coding amino acid annotation},
   version      = {1.0.0},
   year         = {2026},
   license      = {MIT},

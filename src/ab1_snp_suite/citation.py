@@ -23,8 +23,8 @@ AUTHORS: List[Dict[str, str]] = [
 CITATION_META: Dict[str, Any] = {
     "title": "AB1 SNP Suite",
     "subtitle": (
-        "Zero-dependency Python Sanger (.ab1) chromatogram parser, reference aligner, "
-        "heterozygous SNP/indel caller, and offline FinchTV-style interactive comparator"
+        "Zero-dependency Python software for Sanger (.ab1) chromatogram visualization, "
+        "heterozygous SNP/indel calling, F/R concordance, and coding amino acid annotation"
     ),
     "version": VERSION,
     "release_date": RELEASE_DATE,

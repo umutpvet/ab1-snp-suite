@@ -39,7 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Pure-Python ABIF (`.ab1`) Parser (`abif.py`)**: Zero-dependency binary parser reading `DATA` 9–12 dye channels, `FWO_` channel order, `PBAS`, `PCON` Phred scores, `PLOC`, and `SMPL`, with Mott quality trimming.
 - **Orientation-Aware Reference Aligner (`aligner.py`)**: Automatic `+ FWD` / `- RC` strand detection with reverse-complemented trace normalization onto unified reference coordinates.
 - **Heterozygous SNP & Indel Caller (`snp_caller.py`)**: Secondary-to-primary peak ratio heterozygote calling (IUPAC codes), homopolymer run detection, indel calling, and Mendelian segregation / Hardy–Weinberg equilibrium (HWE) locus classification.
-- **Offline HTML5 FinchTV-Style Comparator (`viewer.py`)**: Single-file offline interactive chromatogram viewer with Stacked & Overlay modes, RC view, X-Zoom / Y-Gain, Phred cutoff line, Peak Inspector, drag-to-select sequence copy, motif search, and PNG/SVG export.
+- **Offline HTML5 Interactive Chromatogram Comparator (`viewer.py`)**: Single-file offline interactive chromatogram viewer with Stacked & Overlay modes, RC view, X-Zoom / Y-Gain, Phred cutoff line, Peak Inspector, drag-to-select sequence copy, motif search, and PNG/SVG export.
 - **Multi-Format Exporters (`exporter.py`)**: Wide IUPAC CSV/TSV, Diploid genotype CSV, tidy `variants_detailed.csv`, JSON payload, and styled 6-sheet Excel workbook (`SNP_Matrix`, `Variant_Details`, `Sample_QC`, `Diploid_Matrix`, `SNP_Summary`, `Indel_Summary`) built purely with Python's standard library.
 
 [1.0.0]: https://github.com/umutpvet/ab1-snp-suite/releases/tag/v1.0.0

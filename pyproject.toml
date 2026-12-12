@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ab1-snp-suite"
 version = "1.0.0"
-description = "Zero-dependency Python Sanger (.ab1) chromatogram parser, reference aligner, heterozygous SNP/indel caller, and offline FinchTV-style interactive comparator"
+description = "Zero-dependency Python software for Sanger (.ab1) chromatogram visualization, heterozygous SNP/indel calling, F/R concordance, and coding amino acid annotation"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Umut Polat" }]
